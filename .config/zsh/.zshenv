@@ -1,7 +1,7 @@
 # vim: set ft=zsh tw=88 nu ai et ts=2 sw=2:
 #------------------------------------------------------------------------------
 # Author: 00riddle00 (Tomas Giedraitis)
-# Date:   2026-10-25 01:32:36 EEST
+# Date:   2026-12-03 22:51:23 EET
 # Path:   ~/.config/zsh/.zshenv
 # URL:    https://github.com/00riddle00/dotfiles
 #------------------------------------------------------------------------------
@@ -218,7 +218,7 @@ exp PYENV_ROOT "${XDG_DATA_HOME}/pyenv"
 # R
 #exp R_PROFILE_USER "${XDG_CONFIG_HOME}/R/profile"
 exp R_HISTFILE     "${XDG_STATE_HOME}/R/history"
-exp R_LIBS_USER    "${XDG_DATA_HOME}/R/library"
+exp R_LIBS_USER    "${XDG_DATA_HOME}/R/%v/library"
 
 # Perl
 exp PERL5_HOME          "${HOME}/perl5"
