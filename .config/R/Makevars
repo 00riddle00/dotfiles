@@ -1,0 +1,14 @@
+# vim: set ft=make tw=100 nu noet ts=8 sw=8:
+#------------------------------------------------------------------------------
+# Author: 00riddle00 (Tomas Giedraitis)
+# Date:   2026-12-04 16:42:59 EET
+# Path:   ~/.config/R/Makevars
+# URL:    https://github.com/00riddle00/dotfiles
+#------------------------------------------------------------------------------
+# R user-specific compilation settings.
+
+# Parallel compilation using all the available CPU threads.
+MAKEFLAGS += -j$(shell nproc)
+
+# Parallel compilation using half the available CPU threads.
+#MAKEFLAGS += -j$(shell echo $$(( ($$(nproc) + 1) / 2 )))
