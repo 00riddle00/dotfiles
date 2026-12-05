@@ -1,7 +1,7 @@
 # vim: set ft=zsh tw=88 nu ai et ts=2 sw=2:
 #------------------------------------------------------------------------------
 # Author: 00riddle00 (Tomas Giedraitis)
-# Date:   2026-11-25 02:07:28 EET
+# Date:   2026-12-05 10:33:41 EET
 # Path:   ~/.config/zsh/aliases.zsh
 # URL:    https://github.com/00riddle00/dotfiles
 #------------------------------------------------------------------------------
@@ -1313,7 +1313,6 @@ def p         'python'
 def pi        'ipython --TerminalInteractiveShell.editing_mode=vi'
 def py.exe    'python -c'
 def qenv      'deactivate'
-def ve        'source .venv/bin/activate'
 def venv.init 'python3 -m venv .venv'
 def venv      'source .venv/bin/activate'
 
@@ -1405,6 +1404,6 @@ def cg 'upower -b | awk '\''/state:/ {print $2}'\'
 # Global alias (`alias -g ALLFILES=...`) expands anywhere without `$()`, but is avoided
 # for safety as it silently replaces matching tokens.
 def -allfiles 'print -l **/*(.)'
-def cola 'print -l --'  # cola <item> <item> ...
-def cole "tr ' ' '\n'"  # echo <word> <word> ... | cole
+def cola 'print -l --'  # cola <item> <item> ...        (maybe rename to col.1 ?)
+def cole "tr ' ' '\n'"  # echo <word> <word> ... | cole (maybe rename to col.2 ?)
 def pl 'print -rl --'
