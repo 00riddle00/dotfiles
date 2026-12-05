@@ -1,7 +1,7 @@
 " vim: set ft=vim tw=88 nu ai et ts=2 sw=2:
 "------------------------------------------------------------------------------
 " Author: 00riddle00 (Tomas Giedraitis)
-" Date:   2026-12-01 16:07:46 EET
+" Date:   2026-12-05 10:38:57 EET
 " Path:   ~/.config/obsidian/obsidian.vimrc
 " URL:    https://github.com/00riddle00/dotfiles
 "------------------------------------------------------------------------------
@@ -22,10 +22,10 @@ set tabstop=4
 
 " Override the default textwidth=0, which causes gq to fall back to 79–80
 " characters. Unfortunately, this setting is reset when switching notes or
-" opening new tabs. For now, manually run :tw88 when needed.
+" opening new tabs. For now, manually run :t88 when needed.
 " TODO: Consider migrating to the Vim Motions plugin to resolve this issue.
 set textwidth=88
-exmap tw88 set textwidth=88
+exmap t88 set textwidth=88
 
 " ============================================================================
 " Keybindings
