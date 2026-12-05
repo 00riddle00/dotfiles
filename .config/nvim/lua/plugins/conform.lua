@@ -1,7 +1,7 @@
 -- vim: set ft=lua tw=79 nu ai et ts=2 sw=2:
 --------------------------------------------------------------------------------
 -- Author: 00riddle00 (Tomas Giedraitis)
--- Date:   2026-10-25 01:26:48 EEST
+-- Date:   2026-12-05 10:37:03 EET
 -- Path:   ~/.config/nvim/lua/plugins/conform.lua
 -- URL:    https://github.com/00riddle00/dotfiles
 --------------------------------------------------------------------------------
@@ -31,7 +31,7 @@ return {
         -- projects can override it and should specify their SQL dialect
         -- locally.
         sql = { "sqlfluff" },
-        tex = { "latexindent" },
+        tex = { "latexindent", "tex-fmt", stop_after_first = true },
         toml = { "tombi" },
         typescript = { "prettier" },
         typescriptreact = { "prettier" },
@@ -57,6 +57,11 @@ return {
           },
         },
         --]]
+        latexindent = {
+          prepend_args = {
+            "-l=" .. vim.env.XDG_CONFIG_HOME .. "/latexindent/settings.yaml",
+          },
+        },
         prettier = {
           -- These CLI options override project-local Prettier configuration
           -- such as .prettierrc files, so change or extend them with care.

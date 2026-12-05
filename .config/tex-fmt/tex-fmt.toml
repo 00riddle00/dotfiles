@@ -1,0 +1,23 @@
+# vim: set ft=toml tw=88 nu ai et ts=2 sw=2:
+#------------------------------------------------------------------------------
+# Author: 00riddle00 (Tomas Giedraitis)
+# Date:   2026-12-05 10:37:01 EET
+# Path:   ~/.config/tex-fmt/tex-fmt.toml
+# URL:    https://github.com/00riddle00/dotfiles
+#------------------------------------------------------------------------------
+
+# Line wrapping (wraplen and wrapmin inactive when wrap = false)
+wrap = false
+wraplen = 100
+wrapmin = 90
+
+# Indentation
+tabsize = 2
+tabchar = "space"
+no-indent-envs = ["abstract"]
+
+# Preserve manually aligned tables
+format-tables = false
+
+# Logging
+verbosity = "warn"

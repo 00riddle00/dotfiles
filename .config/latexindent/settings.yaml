@@ -1,0 +1,30 @@
+---
+# vim: set ft=yaml tw=79 nu ai et ts=2 sw=2:
+#------------------------------------------------------------------------------
+# Author: 00riddle00 (Tomas Giedraitis)
+# Date:   2026-12-05 10:36:57 EET
+# Path:   ~/.config/latexindent/settings.yaml
+# URL:    https://github.com/00riddle00/dotfiles
+#------------------------------------------------------------------------------
+
+# Indentation
+defaultIndent: "  "
+
+# Do not indent the abstract
+noAdditionalIndent:
+  abstract: 1
+
+# Command-specific indentation
+indentRules:
+  item: "  "
+  includegraphics:
+    body: "  "
+  jmlrheading:
+    body: "  "
+
+# Preserve manually aligned tables
+lookForAlignDelims:
+  tabular: 0
+  tabularx: 0
+  longtable: 0
+  array: 0
