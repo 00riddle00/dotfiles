@@ -1,7 +1,7 @@
 -- vim: set ft=lua tw=79 nu ai et ts=2 sw=2:
 -------------------------------------------------------------------------------
 -- Author: 00riddle00 (Tomas Giedraitis)
--- Date:   2026-09-12 00:19:59 CEST
+-- Date:   2026-12-05 10:38:07 EET
 -- Path:   ~/.config/nvim/lua/config/commands.lua
 -- URL:    https://github.com/00riddle00/dotfiles
 -------------------------------------------------------------------------------
@@ -85,8 +85,8 @@ command("UpdateHeader", function()
     )
   )
 
-  -- Accept ; # / * - and spaces as the comment markers.
-  local prefix_cls = "[;%#/%%*%-%s]"
+  -- Accept ; # / * - " % and whitespace as comment markers.
+  local prefix_cls = '[;%#/%%*%-%s"]'
 
   for i = 1, 30 do
     local l = vim.api.nvim_buf_get_lines(0, i - 1, i, false)[1]
@@ -104,5 +104,6 @@ command("UpdateHeader", function()
   end
 end, {
   bar = true,
-  desc = "Refresh header Date and Path (lines 1–30), supports ; # /* - comments",
+  desc = 'Refresh header Date and Path (lines 1–30), supports ; # /* - " % '
+    .. "comments",
 })
