@@ -2,7 +2,7 @@
 # vim: set ft=bash tw=79 nu ai et ts=2 sw=2:
 #------------------------------------------------------------------------------
 # Author: 00riddle00 (Tomas Giedraitis)
-# Date:   2026-12-05 10:35:38 EET
+# Date:   2026-12-07 22:05:03 EET
 # Path:   ~/.config/X11/xinitrc
 # URL:    https://github.com/00riddle00/dotfiles
 #------------------------------------------------------------------------------
@@ -78,6 +78,11 @@ fi
 
 # Export variables needed by systemd-launched desktop applications.
 systemctl --user import-environment TERMINAL EDITOR VISUAL
+
+# Provide graphical Polkit authentication for privileged desktop operations
+# (e.g. unlocking RustDesk security settings). Openbox does not start a Polkit
+# authentication agent by default.
+/usr/lib/mate-polkit/polkit-mate-authentication-agent-1 &
 
 # Reapply keyboard layout after X input devices finish initializing.
 (
