@@ -101,7 +101,7 @@ def lab      'c ${XDG_CONFIG_HOME}/labwc'
 def lok      'c ${HOME}/.local'
 #def n        'c ${NOTES}'
 def notes    'c ${NOTES}'
-def np       'c ${PRO}/archived/2022/npBuild'
+def np       'c ${PRO}/npBuild'
 def op       'c ${XDG_CONFIG_HOME}/openbox'
 def plugs    'c ${XDG_CONFIG_HOME}/nvim/lua/plugins'
 def pro      'c ${PRO}'
@@ -135,6 +135,7 @@ def lf  'lsblk -f'
 
 # Video info
 def gpu.load   'command watch -n 1 nvidia-smi'
+def gpu.load.1 'command watch -n 1 nvidia-smi'
 def gpu.load.2 'nvtop'
 def gpu.which  'glxinfo | rg "OpenGL vendor|OpenGL renderer"'
 def info.video 'lspci | rg -e VGA -e 3D'
@@ -168,7 +169,7 @@ def cprf   'sudo cp -r'
 def dir    'vidir'
 def dir-   'vidir -'
 #def r      'rm -i'
-def w      'which'
+#def w      'which'
 def rehist 'fc -R'
 def diff   'diff --color=auto'
 def cutc   'cut -b 1-${COLUMNS}'
@@ -780,7 +781,7 @@ def dohd2  'eza -d1 .[^.]*/ --classify=auto'
 # Display only hidden files:
 def doh    'eza -lfa ${EZA_ICONS_ALWAYS} | rg "^\."'
 def doh2   'eza -fa | rg "^\."'
-def tree   'eza -T'
+def tre    'eza -T'
 
 # feh
 def wall 'feh --bg-scale'
@@ -1249,17 +1250,21 @@ def spa    'spaces-to-underscores *'
 def tc     'tmux-clean'
 def u      'uv-run'
 def ver    'version'
+def w      'wipe'
 def wa     'waste'
 
 #------------------------------------------------------------------------------
 # 23. Aliases to scripts
 #------------------------------------------------------------------------------
 
-def setx   'set-keyboard-layout'
-def thanks '(${BIN}/sounds/thanks-hal &) > /dev/null'
-def dark   'set-dark-gtk-theme'
-def light  'set-light-gtk-theme'
-def pst    'c ${PRO}/archived/2022/npBuild && ./packageStats'
+def setx     'set-keyboard-layout'
+def thanks   '(${BIN}/sounds/thanks-hal &) > /dev/null'
+def dark     'set-dark-gtk-theme'
+def light    'set-light-gtk-theme'
+def pst      'c ${PRO}/npBuild && ./packageStats'
+def cpu.temp '${BIN}/i3blocks/cpu-temp'
+def cpu.load '${BIN}/i3blocks/cpu-load'
+def gpu.temp '${BIN}/i3blocks/gpu-temp'
 
 #------------------------------------------------------------------------------
 # 24. Aliases as flags
@@ -1388,8 +1393,8 @@ def nodel \
 # 27. Temporary aliases (maybe they will stick)
 #------------------------------------------------------------------------------
 
-def dff 'dot ls-files'
-def gff 'git ls-files'
+def dls 'dot ls-files'
+def gls 'git ls-files'
 def tri '${EDITOR} ${XDG_CONFIG_HOME}/tridactyl/tridactylrc'
 def r   'yazi'
 def be  '${EDITOR} ${PRO}/cmspilot-eval/BENCHMARK.md'
@@ -1404,6 +1409,10 @@ def cg 'upower -b | awk '\''/state:/ {print $2}'\'
 # Global alias (`alias -g ALLFILES=...`) expands anywhere without `$()`, but is avoided
 # for safety as it silently replaces matching tokens.
 def -allfiles 'print -l **/*(.)'
-def cola 'print -l --'  # cola <item> <item> ...        (maybe rename to col.1 ?)
-def cole "tr ' ' '\n'"  # echo <word> <word> ... | cole (maybe rename to col.2 ?)
+def col1 'print -l --'  # cola <item> <item> ...        (maybe rename to col.1 ?)
+def col2 "tr ' ' '\n'"  # echo <word> <word> ... | cole (maybe rename to col.2 ?)
 def pl 'print -rl --'
+def x11 'c ${XDG_CONFIG_HOME}/X11/'
+def etc 'c ${PRO}/etcfiles'
+def nl  'c ${PRO}/nlp'
+def nlo 'c ${PRO}/nlp/task3/'

@@ -32,6 +32,7 @@ exp XDG_VIDEOS_DIR      "${HOME}/Videos"
 # Additional user directories
 exp BIN         "${HOME}/.local/bin"
 exp DOTSHARE    "${HOME}/.local/share/dotshare"
+exp DW          "${XDG_DOWNLOAD_DIR}"
 exp DROPBOX     "${HOME}/Dropbox"
 exp CANDY       "${DROPBOX}/candy"
 exp NOTES       "${DROPBOX}/gtd/"

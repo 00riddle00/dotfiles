@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# vim:fenc=utf-8:ft=sh:ts=2:sw=2:sts=2:et
+#
+# Author: 00riddle00 (Tomas Giedraitis)
+# Date:   2026-12-11 22:04:37 EET
+# Path:   ~/.local/bin/keep-latest-zip
+# URL:    https://github.com/00riddle00/dotfiles
+# ------------------------------------------------------------------------------
+#
+#* Keep only the newest of NAME.zip, NAME(1).zip, NAME (2).zip, ... in DIR,
+#* rename it to NAME.zip and delete the rest. If the newest one is older than
+#* MAX_AGE seconds, it is still kept and renamed, but a warning is printed and
+#* the script exits with status 1, so a caller can refuse to use it.
+#
+#** USAGE:
+#**   keep-latest-zip [NAME] [DIR]
+#**
+#**   NAME     base name of the zip (default: Data_Mining_CS2_ROP)
+#**   DIR      folder to clean up (default: ~/Downloads)
+#**   MAX_AGE  environment variable, in seconds (default: 300)
+
+set -euo pipefail
+shopt -s nullglob
+
+name="${1:-Data_Mining_CS2_ROP}"
+dir="${2:-${HOME}/Downloads}"
+max_age="${MAX_AGE:-300}"
+target="${dir}/${name}.zip"
+
+files=("${dir}/${name}.zip" "${dir}/${name}("*").zip" "${dir}/${name} ("*").zip")
+# NAME.zip has no wildcard, so it stays in the list even when it doesn't
+# exist; keep only the files that do.
+existing=()
+for f in "${files[@]}"; do
+  [[ -f "${f}" ]] && existing+=("${f}")
+done
+
+if ((${#existing[@]} == 0)); then
+  echo "No ${name}*.zip found in ${dir}." >&2
+  exit 1
+fi
+
+# The newest file by modification time (the download time).
+latest="$(stat -c '%Y %n' -- "${existing[@]}" | sort -rn | head -n 1 | cut -d ' ' -f 2-)"
+
+for f in "${existing[@]}"; do
+  if [[ "${f}" != "${latest}" ]]; then
+    rm -- "${f}"
+    echo "Removed: ${f##*/}"
+  fi
+done
+
+if [[ "${latest}" != "${target}" ]]; then
+  mv -- "${latest}" "${target}"
+  echo "Renamed: ${latest##*/} -> ${target##*/}"
+fi
+
+age=$(($(date +%s) - $(stat -c '%Y' -- "${target}")))
+if ((age > max_age)); then
+  echo "Warning: ${target##*/} was downloaded $((age / 60)) min ago" \
+    "(over $((max_age / 60)) min): too old, download it again." >&2
+  exit 1
+fi
+
+echo "OK: ${target##*/} was downloaded ${age} s ago."

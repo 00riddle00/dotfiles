@@ -1257,3 +1257,18 @@ why() {
 # -----------------------------------------------------------------------------
 # 20. Temporary functions (maybe they will stick)
 # -----------------------------------------------------------------------------
+
+# Hard-clear the terminal screen and completely wipe the scrollback buffer.
+# Does NOT touch Zsh's command history file ($HISTFILE).
+wipe() {
+    if [ -n "$TMUX" ]; then
+        # Inside tmux: clear the visible pane, then wipe tmux's scrollback buffer
+        command clear && tmux clear-history
+    else
+        # Outside tmux (raw Kitty):
+        # \033[2J -> Clear the visible screen
+        # \033[3J -> Erase the terminal's scrollback buffer
+        # \033[H  -> Move cursor back to the top-left corner (row 1, col 1)
+        printf '\033[2J\033[3J\033[H'
+    fi
+}
