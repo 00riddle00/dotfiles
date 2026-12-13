@@ -1,7 +1,7 @@
 # vim: set ft=zsh tw=88 nu ai et ts=2 sw=2:
 #------------------------------------------------------------------------------
 # Author: 00riddle00 (Tomas Giedraitis)
-# Date:   2026-10-25 01:32:58 EEST
+# Date:   2026-12-13 20:59:00 EET
 # Path:   ~/.config/zsh/functions.zsh
 # URL:    https://github.com/00riddle00/dotfiles
 #------------------------------------------------------------------------------
@@ -1257,3 +1257,53 @@ why() {
 # -----------------------------------------------------------------------------
 # 20. Temporary functions (maybe they will stick)
 # -----------------------------------------------------------------------------
+
+#* Clear the terminal screen and wipe its scrollback buffer.
+#*
+#* Inside tmux, clears the current pane and its scrollback history.
+#* Outside tmux, uses ANSI escape sequences to clear the terminal screen
+#* and scrollback buffer, provided the terminal supports them.
+#*
+#* Does not affect Zsh's command history (${HISTFILE}).
+#*
+#* USAGE:
+#*   ${0}
+#**
+wipe() {
+  if [ -n "${TMUX}" ]; then
+    command clear && tmux clear-history
+  else
+    # \033[2J -> Clear the visible screen
+    # \033[3J -> Erase the scrollback buffer
+    # \033[H  -> Move the cursor to the top-left corner
+    printf '\033[2J\033[3J\033[H'
+  fi
+}
+
+#* Refresh the Date and Path fields in custom file headers.
+#*
+#* Processes one or more files using the custom Neovim UpdateHeader
+#* command in headless mode. Searches the first 30 lines of each file
+#* for supported header fields and saves the file if modified.
+#*
+#* Loads the regular Neovim configuration without reading or writing
+#* the ShaDa file.
+#*
+#* USAGE:
+#*   ${0} FILE [FILE ...]
+#*
+#* EXAMPLES:
+#*   ${0} script.py
+#*   ${0} README.md Makefile
+#*   ${0} *.py
+#**
+update-header() {
+  local file
+  for file in "${@}"; do
+    nvim --headless -i NONE \
+      -c UpdateHeader \
+      -c 'silent update' \
+      -c quit \
+      -- "${file}"
+  done
+}
