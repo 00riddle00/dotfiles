@@ -2,7 +2,7 @@
 # vim: set ft=bash tw=79 nu ai et ts=2 sw=2:
 #------------------------------------------------------------------------------
 # Author: 00riddle00 (Tomas Giedraitis)
-# Date:   2026-12-07 22:05:03 EET
+# Date:   2026-12-14 01:00:39 EET
 # Path:   ~/.config/X11/xinitrc
 # URL:    https://github.com/00riddle00/dotfiles
 #------------------------------------------------------------------------------
@@ -68,10 +68,10 @@ copyq &
 #   the scripts in /etc/X11/xinit/xinitrc.d are sourced.
 xinitdir="/etc/X11/xinit"
 
-if [ -d "${xinitdir}"/xinitrc.d ]; then
+if [[ -d "${xinitdir}/xinitrc.d" ]]; then
   for f in "${xinitdir}/xinitrc.d"/?*.sh; do
     # shellcheck disable=SC1090
-    [ -x "${f}" ] && . "${f}"
+    [[ -x "${f}" ]] && . "${f}"
   done
   unset f
 fi

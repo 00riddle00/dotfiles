@@ -2,7 +2,7 @@
 # vim: set ft=bash tw=88 nu ai et ts=2 sw=2:
 #------------------------------------------------------------------------------
 # User: 00riddle00 (Tomas Giedraitis)
-# Date: 2026-08-08 19:46:35 CEST
+# Date: 2026-12-14 01:00:42 EET
 # Path: ~/.local/bin/fzf-launcher
 # URL:  https://github.com/00riddle00/dotfiles
 #------------------------------------------------------------------------------
@@ -54,7 +54,7 @@ fi
 # Provider config entries are separated by the field separator \034 and have the following structure:
 # list_cmd,preview_cmd,launch_cmd,purge_cmd
 declare -A PROVIDERS
-if [ -f "${PROVIDERS_FILE}" ]; then
+if [[ -f "${PROVIDERS_FILE}" ]]; then
   eval "$(awk -F= '
   BEGINFILE{ provider=""; }
   /^\[.*\]/{sub("^\\[", "");sub("\\]$", "");provider=$0}
@@ -92,7 +92,7 @@ function describe() {
   # shellcheck disable=SC2086
   readarray -d ${DEL} -t PROVIDER_ARGS <<< ${PROVIDERS[${1}]}
   # shellcheck disable=SC2086
-  [ -n "${PROVIDER_ARGS[1]}" ] && eval "${PROVIDER_ARGS[1]//\{1\}/${2}}"
+  [[ -n "${PROVIDER_ARGS[1]}" ]] && eval "${PROVIDER_ARGS[1]//\{1\}/${2}}"
 }
 function describe-desktop() {
   description=$(sed -ne '/^Comment=/{s/^Comment=//;p;q}' "${1}")
@@ -307,7 +307,7 @@ purge() {
   for PROVIDER_NAME in "${!PROVIDERS[@]}"; do
     readarray -td ${DEL} PROVIDER_ARGS <<< "${PROVIDERS[${PROVIDER_NAME}]}"
     PURGE_CMD=${PROVIDER_ARGS[3]}
-    [ -z "${PURGE_CMD}" ] && PURGE_CMD='test -f "{1}" || exit 43'
+    [[ -z "${PURGE_CMD}" ]] && PURGE_CMD='test -f "{1}" || exit 43'
     PURGE_CMDS[${PROVIDER_NAME}]="${PURGE_CMD%$'\n'}"
   done
   for HIST_LINE in "${HIST_LINES[@]#*' '}"; do
@@ -376,7 +376,7 @@ if [[ ${COMMAND_STR} != *$'\034'* ]]; then
 fi
 
 # shellcheck disable=SC2128
-[ -z "${COMMAND_STR}" ] && exit 1
+[[ -z "${COMMAND_STR}" ]] && exit 1
 
 if [[ -n ${HIST_FILE} && ! ${SKIP_HIST} ]]; then
   # update history
@@ -404,7 +404,7 @@ COMMAND=${PROVIDER_ARGS[2]//\{1\}/${PARAMS[0]}}
 COMMAND=${COMMAND//\{2\}/${PARAMS[3]}}
 COMMAND=${COMMAND%%[[:space:]]}
 
-if [ -t 1 ]; then
+if [[ -t 1 ]]; then
   echo "Launching command: ${COMMAND}" >&3
   setsid /bin/sh -c "${COMMAND}" >&/dev/null < /dev/null &
   sleep 0.01

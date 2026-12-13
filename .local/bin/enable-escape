@@ -2,7 +2,7 @@
 # vim: set ft=bash tw=88 nu ai et ts=2 sw=2:
 #------------------------------------------------------------------------------
 # Author: 00riddle00 (Tomas Giedraitis)
-# Date:   2026-08-06 21:47:31 CEST
+# Date:   2026-12-14 01:08:07 EET
 # Path:   ~/.local/bin/enable-escape
 # URL:    https://github.com/00riddle00/dotfiles
 #------------------------------------------------------------------------------
@@ -24,11 +24,11 @@ BACKUP_DIR="${HOME}/.hwdb_backups"
 BACKUP_FILE="${BACKUP_DIR}/90-disable-escape.hwdb.bak"
 
 # If a backup exists, restore it; otherwise remove rule
-if [ -f "${BACKUP_FILE}" ]; then
+if [[ -f "${BACKUP_FILE}" ]]; then
   echo "Restoring backup from ${BACKUP_FILE}"
   sudo cp "${BACKUP_FILE}" "${HWDB_FILE}"
 else
-  if [ -f "${HWDB_FILE}" ]; then
+  if [[ -f "${HWDB_FILE}" ]]; then
     echo "No backup found; removing ${HWDB_FILE}"
     sudo rm "${HWDB_FILE}"
   else

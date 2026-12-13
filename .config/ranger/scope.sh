@@ -2,7 +2,7 @@
 # vim: set ft=bash tw=100 nu ai et ts=2 sw=2:
 #------------------------------------------------------------------------------
 # User: 00riddle00 (Tomas Giedraitis)
-# Date: 2026-08-12 03:43:53 CEST
+# Date: 2026-12-14 01:08:06 EET
 # Path: ~/.config/ranger/scope.sh
 # URL:  https://github.com/00riddle00/dotfiles
 #------------------------------------------------------------------------------
@@ -260,30 +260,30 @@ handle_image() {
       #         application/x-7z-compressed) ;;
       #         *) tar=1 ;;
       #     esac
-      #     { [ "${tar}" ] && fn=$(tar --list --file "${FILE_PATH}"); } || \
+      #     { [[ "${tar}" ]] && fn=$(tar --list --file "${FILE_PATH}"); } || \
       #     { fn=$(bsdtar --list --file "${FILE_PATH}") && bsd=1 && tar=""; } || \
-      #     { [ "${rar}" ] && fn=$(unrar lb -p- -- "${FILE_PATH}"); } || \
-      #     { [ "${zip}" ] && fn=$(zipinfo -1 -- "${FILE_PATH}"); } || return
+      #     { [[ "${rar}" ]] && fn=$(unrar lb -p- -- "${FILE_PATH}"); } || \
+      #     { [[ "${zip}" ]] && fn=$(zipinfo -1 -- "${FILE_PATH}"); } || return
       #
       #     fn=$(echo "${fn}" | python -c "from __future__ import print_function; \
       #             import sys; import mimetypes as m; \
       #             [ print(l, end='') for l in sys.stdin if \
       #               (m.guess_type(l[:-1])[0] or '').startswith('image/') ]" |\
       #         sort -V | head -n 1)
-      #     [ "${fn}" = "" ] && return
-      #     [ "${bsd}" ] && fn=$(printf '%b' "${fn}")
+      #     [[ -z "${fn}" ]] && return
+      #     [[ "${bsd}" ]] && fn=$(printf '%b' "${fn}")
       #
-      #     [ "${tar}" ] && tar --extract --to-stdout \
+      #     [[ "${tar}" ]] && tar --extract --to-stdout \
       #         --file "${FILE_PATH}" -- "${fn}" > "${IMAGE_CACHE_PATH}" && exit 6
       #     fe=$(echo -n "${fn}" | sed 's/[][*?\]/\\\0/g')
-      #     [ "${bsd}" ] && bsdtar --extract --to-stdout \
+      #     [[ "${bsd}" ]] && bsdtar --extract --to-stdout \
       #         --file "${FILE_PATH}" -- "${fe}" > "${IMAGE_CACHE_PATH}" && exit 6
-      #     [ "${bsd}" ] || [ "${tar}" ] && rm -- "${IMAGE_CACHE_PATH}"
-      #     [ "${rar}" ] && unrar p -p- -inul -- "${FILE_PATH}" "${fn}" > \
+      #     [[ "${bsd}" ]] || [[ "${tar}" ]] && rm -- "${IMAGE_CACHE_PATH}"
+      #     [[ "${rar}" ]] && unrar p -p- -inul -- "${FILE_PATH}" "${fn}" > \
       #         "${IMAGE_CACHE_PATH}" && exit 6
-      #     [ "${zip}" ] && unzip -pP "" -- "${FILE_PATH}" "${fe}" > \
+      #     [[ "${zip}" ]] && unzip -pP "" -- "${FILE_PATH}" "${fe}" > \
       #         "${IMAGE_CACHE_PATH}" && exit 6
-      #     [ "${rar}" ] || [ "${zip}" ] && rm -- "${IMAGE_CACHE_PATH}"
+      #     [[ "${rar}" ]] || [[ "${zip}" ]] && rm -- "${IMAGE_CACHE_PATH}"
       #     ;;
   esac
 
@@ -357,7 +357,7 @@ handle_mime() {
       ## Preview as text conversion
       sqlite_tables="$(sqlite3 "file:${FILE_PATH}?mode=ro" '.tables')" \
         || exit 1
-      [ -z "${sqlite_tables}" ] \
+      [[ -z "${sqlite_tables}" ]] \
         && { echo "Empty SQLite database." && exit 5; }
       sqlite_show_query() {
         sqlite-utils query "${FILE_PATH}" "${1}" --table --fmt fancy_grid \
@@ -391,8 +391,8 @@ handle_mime() {
                     FROM pragma_table_info(tblname)
                 ) AS 'types'
                 FROM (${sqlite_rowcount_query});"
-      if [ "${SQLITE_TABLE_LIMIT}" -gt 0 ] \
-        && [ "${SQLITE_ROW_LIMIT}" -ge 0 ]; then
+      if [[ ${SQLITE_TABLE_LIMIT} -gt 0 \
+        && ${SQLITE_ROW_LIMIT} -ge 0 ]]; then
         ## Do exhaustive preview
         echo && printf '>%.0s' $(seq "${PV_WIDTH}") && echo
         sqlite3 "file:${FILE_PATH}?mode=ro" -noheader \
@@ -405,9 +405,8 @@ handle_mime() {
                 "SELECT count(*) FROM ${sqlite_table}"
             )"
             echo
-            if [ "${SQLITE_ROW_LIMIT}" -gt 0 ] \
-              && [ "${SQLITE_ROW_LIMIT}" \
-                -lt "${sqlite_rowcount}" ]; then
+            if [[ ${SQLITE_ROW_LIMIT} -gt 0 \
+              && ${SQLITE_ROW_LIMIT} -lt ${sqlite_rowcount} ]]; then
               echo "${sqlite_table} [${SQLITE_ROW_LIMIT} of ${sqlite_rowcount}]:"
               sqlite_ellipsis_query="$(
                 sqlite3 "file:${FILE_PATH}?mode=ro" -noheader \

@@ -2,7 +2,7 @@
 # vim: set ft=bash tw=88 nu ai et ts=2 sw=2:
 #------------------------------------------------------------------------------
 # Author: 00riddle00 (Tomas Giedraitis)
-# Date:   2026-08-08 23:33:48 CEST
+# Date:   2026-12-14 01:08:07 EET
 # Path:   ~/.local/bin/disable-escape
 # URL:    https://github.com/00riddle00/dotfiles
 #------------------------------------------------------------------------------
@@ -26,7 +26,7 @@ BACKUP_FILE="${BACKUP_DIR}/90-disable-escape.hwdb.bak"
 mkdir -p "${BACKUP_DIR}"
 
 # Backup existing file (if any)
-if [ -f "${HWDB_FILE}" ]; then
+if [[ -f "${HWDB_FILE}" ]]; then
   echo "Backing up existing file to ${BACKUP_FILE}"
   sudo cp "${HWDB_FILE}" "${BACKUP_FILE}"
 fi

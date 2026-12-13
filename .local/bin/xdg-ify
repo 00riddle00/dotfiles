@@ -2,7 +2,7 @@
 # vim: set ft=bash tw=88 nu ai et ts=2 sw=2:
 #------------------------------------------------------------------------------
 # Author: 00riddle00 (Tomas Giedraitis)
-# Date:   2026-09-18 01:28:16 CEST
+# Date:   2026-12-14 01:08:07 EET
 # Path:   ~/.local/bin/xdg-ify
 # URL:    https://github.com/00riddle00/dotfiles
 #------------------------------------------------------------------------------
@@ -30,26 +30,26 @@ DROPBOX="${HOME}/Dropbox"
 CANDY="${DROPBOX}/candy"
 NOTES="${DROPBOX}/gtd"
 
-if [ "${#}" -gt 0 ]; then
+if [[ ${#} -gt 0 ]]; then
   input="${1}"
-elif [ ! -t 0 ]; then
+elif [[ ! -t 0 ]]; then
   IFS= read -r input
 else
   exit 1
 fi
 
-[ -n "${input}" ] || exit 1
+[[ -n "${input}" ]] || exit 1
 
 # Resolve absolute path.
 if command -v readlink > /dev/null 2>&1; then
   abs="$(readlink -f -- "${input}" 2> /dev/null || true)"
 fi
 
-if [ -z "${abs:-}" ] && command -v realpath > /dev/null 2>&1; then
+if [[ -z "${abs:-}" ]] && command -v realpath > /dev/null 2>&1; then
   abs="$(realpath -- "${input}" 2> /dev/null || true)"
 fi
 
-[ -n "${abs:-}" ] || exit 1
+[[ -n "${abs:-}" ]] || exit 1
 
 case "${abs}" in
   "${XDG_CONFIG_HOME}"/*)
@@ -91,7 +91,7 @@ case "${abs}" in
 esac
 
 # copy to clipboard (Wayland/X11 fallback)
-if [ "${XDG_SESSION_TYPE:-}" = "wayland" ] && command -v wl-copy > /dev/null 2>&1; then
+if [[ "${XDG_SESSION_TYPE:-}" == "wayland" ]] && command -v wl-copy > /dev/null 2>&1; then
   printf '%s' "${out}" | wl-copy
   echo "Copied to clipboard."
 elif command -v xclip > /dev/null 2>&1; then
