@@ -1,12 +1,12 @@
 # vim: set ft=zsh tw=88 nu ai et ts=2 sw=2:
 #------------------------------------------------------------------------------
 # Author: 00riddle00 (Tomas Giedraitis)
-# Date:   2026-08-09 02:04:10 CEST
+# Date:   2026-12-14 01:00:40 EET
 # Path:   ~/.config/zsh/.zprofile
 # URL:    https://github.com/00riddle00/dotfiles
 #------------------------------------------------------------------------------
 
-if [ -z "${SSH_AUTH_SOCK}" ]; then
+if [[ -z "${SSH_AUTH_SOCK}" ]]; then
   eval "$(ssh-agent -s)"
 fi
 

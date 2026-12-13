@@ -1,7 +1,7 @@
 # vim: set ft=zsh tw=88 nu ai et ts=2 sw=2:
 #------------------------------------------------------------------------------
 # Author: 00riddle00 (Tomas Giedraitis)
-# Date:   2026-08-10 06:15:07 CEST
+# Date:   2026-12-14 01:00:40 EET
 # Path:   ~/.config/zsh/.zshrc
 # URL:    https://github.com/00riddle00/dotfiles
 #------------------------------------------------------------------------------
@@ -186,7 +186,7 @@ fi
 # A fix to make PyCharm auto-activate Python virtual
 # environment upon opening a new terminal tab.
 # See https://youtrack.jetbrains.com/issue/PY-61593/Activate-virtualenv-terminal-option-does-not-work-after-installing-oh-my-zsh
-if [ -n "${JEDITERM_SOURCE}" ]; then
+if [[ -n "${JEDITERM_SOURCE}" ]]; then
   source $(echo ${JEDITERM_SOURCE})
   unset JEDITERM_SOURCE
 fi

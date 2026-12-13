@@ -1,7 +1,7 @@
 # vim: set ft=zsh tw=88 nu ai et ts=2 sw=2:
 #------------------------------------------------------------------------------
 # Author: 00riddle00 (Tomas Giedraitis)
-# Date:   2026-08-09 19:15:57 CEST
+# Date:   2026-12-14 01:00:41 EET
 # Path:   ~/.config/zsh/fzf-key-bindings-customized.zsh
 # URL:    https://github.com/00riddle00/dotfiles
 #------------------------------------------------------------------------------
@@ -61,7 +61,7 @@ fzf-history-widget() {
       FZF_DEFAULT_OPTS_FILE='' $(__fzfcmd))"
   fi
   local ret=${?}
-  if [ -n "${selected}" ]; then
+  if [[ -n "${selected}" ]]; then
     if [[ $(awk '{print $1; exit}' <<< "${selected}") =~ ^[1-9][0-9]* ]]; then
       zle vi-fetch-history -n "${MATCH}"
     else # selected is a custom query, not from history

@@ -1,7 +1,7 @@
 # vim: set ft=zsh tw=88 nu ai et ts=2 sw=2:
 #------------------------------------------------------------------------------
 # Author: 00riddle00 (Tomas Giedraitis)
-# Date:   2026-12-13 20:59:00 EET
+# Date:   2026-12-14 01:08:06 EET
 # Path:   ~/.config/zsh/functions.zsh
 # URL:    https://github.com/00riddle00/dotfiles
 #------------------------------------------------------------------------------
@@ -462,8 +462,8 @@ sedit() {
 spaces-to-underscores() {
   for file in "${@}"; do
     new_name=$(printf '%s' "${file}" | sed -E 's/ /_/g')
-    if [ "${file}" != "${new_name}" ]; then
-      if [ -e "${new_name}" ]; then
+    if [[ "${file}" != "${new_name}" ]]; then
+      if [[ -e "${new_name}" ]]; then
         printf 'Skip (exists): %s -> %s\n' "${file}" "${new_name}" >&2
         continue
       fi
@@ -484,8 +484,8 @@ lowercase() {
   for file in "${@}"; do
     new_name=$(printf '%s' "${file}" | tr '[:upper:]' '[:lower:]')
 
-    if [ "${file}" != "${new_name}" ]; then
-      if [ -e "${new_name}" ]; then
+    if [[ "${file}" != "${new_name}" ]]; then
+      if [[ -e "${new_name}" ]]; then
         printf 'Skip (exists): %s -> %s\n' "${file}" "${new_name}" >&2
         continue
       fi
@@ -517,8 +517,8 @@ snake-case() {
         s/_+$//
       ')
 
-    if [ "${file}" != "${new_name}" ]; then
-      if [ -e "${new_name}" ]; then
+    if [[ "${file}" != "${new_name}" ]]; then
+      if [[ -e "${new_name}" ]]; then
         printf 'Skip (exists): %s -> %s\n' "${file}" "${new_name}" >&2
         continue
       fi
@@ -1068,7 +1068,7 @@ _ffcut_timestamp_label() {
 #*   ${0} "part1.mp4" "part2.mp4" "merged.mp4"
 #**
 ffcat() {
-  if [ "${#}" -lt 3 ]; then
+  if [[ ${#} -lt 3 ]]; then
     echo "Usage: ffcat <file1> <file2> [file3 ...] <output>" >&2
     return 1
   fi
@@ -1092,14 +1092,14 @@ ffcat() {
   kept=0
 
   for f in "${infiles[@]}"; do
-    [ -z "${f}" ] && continue
+    [[ -z "${f}" ]] && continue
 
     absf="$(realpath -- "${f}")" || {
       echo "Missing file: ${f}" >&2
       return 1
     }
 
-    if [ "${absf}" = "${out_abs}" ]; then
+    if [[ "${absf}" == "${out_abs}" ]]; then
       echo "Note: skipping output file in inputs: ${f}" >&2
       continue
     fi
@@ -1108,7 +1108,7 @@ ffcat() {
     kept=$((kept + 1))
   done
 
-  if [ "${kept}" -lt 2 ]; then
+  if [[ ${kept} -lt 2 ]]; then
     echo \
       "Need at least two input files after filtering; got ${kept}." \
       >&2
@@ -1270,7 +1270,7 @@ why() {
 #*   ${0}
 #**
 wipe() {
-  if [ -n "${TMUX}" ]; then
+  if [[ -n "${TMUX}" ]]; then
     command clear && tmux clear-history
   else
     # \033[2J -> Clear the visible screen
