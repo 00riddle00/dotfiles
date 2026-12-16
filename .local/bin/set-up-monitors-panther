@@ -2,13 +2,13 @@
 # vim: set ft=bash tw=88 nu ai et ts=2 sw=2:
 #------------------------------------------------------------------------------
 # Author: 00riddle00 (Tomas Giedraitis)
-# Date:   2026-08-08 23:34:54 CEST
+# Date:   2026-12-16 17:34:49 EET
 # Path:   ~/.local/bin/set-up-monitors-panther
 # URL:    https://github.com/00riddle00/dotfiles
 #------------------------------------------------------------------------------
 #*
-# Set up monitors using xrandr for the computer with hostname "panther".
-# External monitor connects via HDMI.
+# Set up the laptop and any connected external monitors using xrandr for
+# the computer with hostname "panther". All active monitors are bottom-aligned.
 #**
 
 #* USAGE:
@@ -17,12 +17,40 @@
 
 # Check if X is running.
 if xset q &> /dev/null; then
-  # If external monitor is connected, use it.
-  if xrandr | awk '/ connected/{print $1}' | rg -q -- "${HDMI1_SCREEN}"; then
+  xrandr_output="$(xrandr)"
+
+  # Bottom-align all monitors to work around tint2's incorrect screen-space
+  # reservations on monitors of different heights. Otherwise, Openbox may maximize
+  # windows beneath panels or leave unused space. Without tint2, this works normally.
+  # TODO: Fix tint2's screen-space reservations to eliminate this workaround.
+
+  if printf '%s\n' "${xrandr_output}" | rg -q "^${HDMI1_SCREEN} connected" \
+    && printf '%s\n' "${xrandr_output}" | rg -q "^${DP2_SCREEN} connected"; then
+    # Laptop (FHD) + DisplayPort (4K UHD) + HDMI (QHD)
     xrandr \
-      --output "${HDMI1_SCREEN}" --auto \
-      --output "${LAPTOP_SCREEN}" --off
+      --output "${LAPTOP_SCREEN}" \
+      --mode 1920x1080 --rotate normal --pos 0x1480 \
+      --output "${DP2_SCREEN}" \
+      --mode 3840x2160 --primary --rotate normal --pos 1920x400 \
+      --output "${HDMI1_SCREEN}" \
+      --mode 2560x1440 --rotate right --pos 5760x0
+  elif printf '%s\n' "${xrandr_output}" | rg -q "^${DP2_SCREEN} connected"; then
+    # Laptop (FHD) + DisplayPort (4K UHD)
+    xrandr \
+      --output "${LAPTOP_SCREEN}" \
+      --mode 1920x1080 --rotate normal --pos 0x1080 \
+      --output "${DP2_SCREEN}" \
+      --mode 3840x2160 --primary --rotate normal --pos 1920x0
+  elif printf '%s\n' "${xrandr_output}" | rg -q "^${HDMI1_SCREEN} connected"; then
+    # Laptop (FHD) + HDMI (QHD)
+    xrandr \
+      --output "${LAPTOP_SCREEN}" \
+      --mode 1920x1080 --rotate normal --pos 0x1480 \
+      --output "${HDMI1_SCREEN}" \
+      --mode 2560x1440 --primary --rotate right --pos 1920x0
   else
-    xrandr --output "${LAPTOP_SCREEN}" --auto
+    # Laptop (FHD) only
+    xrandr \
+      --output "${LAPTOP_SCREEN}" --mode 1920x1080 --primary --rotate normal --pos 0x0
   fi
 fi

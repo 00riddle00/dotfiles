@@ -2,28 +2,33 @@
 # vim: set ft=bash tw=88 nu ai et ts=2 sw=2:
 #------------------------------------------------------------------------------
 # Author: 00riddle00 (Tomas Giedraitis)
-# Date:   2026-08-08 23:34:56 CEST
+# Date:   2026-12-16 17:34:46 EET
 # Path:   ~/.local/bin/set-up-monitors-tulkun
 # URL:    https://github.com/00riddle00/dotfiles
 #------------------------------------------------------------------------------
 #*
-# Set up multiple monitors using xrandr for the computer with hostname
-# "tulkun". HDMI connection is used for the first monitor (HDMI1 - rotated to
-# the right), and DisplayPort is used for two other monitors (DP1 - primary
-# monitor in the default orientation, DP2 - rotated to the left).
+# Set up three bottom-aligned monitors using xrandr for the computer with
+# hostname "tulkun". The left and right monitors are in portrait orientation,
+# and the central monitor is in landscape orientation.
 #**
 
 #* USAGE:
 #*   ${0}
 #**
 
-## Check if X is running.
+# Check if X is running.
 if xset q &> /dev/null; then
+  # Bottom-align all three monitors to work around tint2's incorrect screen-space
+  # reservations on monitors of different heights. Otherwise, Openbox may maximize
+  # windows beneath panels or leave unused space. Without tint2, this works normally.
+  # TODO: Fix tint2's screen-space reservations to eliminate this workaround.
+
+  # DisplayPort (4K UHD) + DisplayPort (4K UHD) + HDMI (QHD)
   xrandr \
-    --output "${HDMI1_SCREEN}" \
-    --auto --rotate right \
-    --output "${DP1_SCREEN}" \
-    --primary --auto --rotate normal --right-of "${HDMI1_SCREEN}" \
     --output "${DP2_SCREEN}" \
-    --auto --rotate left --right-of "${DP1_SCREEN}"
+    --mode 3840x2160 --rotate left --pos 0x0 \
+    --output "${DP1_SCREEN}" \
+    --mode 3840x2160 --primary --rotate normal --pos 2160x1680 \
+    --output "${HDMI1_SCREEN}" \
+    --mode 2560x1440 --rotate left --pos 6000x1280
 fi
