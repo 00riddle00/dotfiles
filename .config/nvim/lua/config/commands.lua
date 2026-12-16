@@ -1,7 +1,7 @@
 -- vim: set ft=lua tw=79 nu ai et ts=2 sw=2:
 -------------------------------------------------------------------------------
 -- Author: 00riddle00 (Tomas Giedraitis)
--- Date:   2026-12-05 10:38:07 EET
+-- Date:   2026-12-16 19:02:58 EET
 -- Path:   ~/.config/nvim/lua/config/commands.lua
 -- URL:    https://github.com/00riddle00/dotfiles
 -------------------------------------------------------------------------------
@@ -72,38 +72,49 @@ end, { nargs = "+", complete = "command" })
 
 -- Refresh the Date and Path fields in the custom file header format.
 command("UpdateHeader", function()
-  local date = vim.fn.trim(vim.fn.system("date '+%F %T %Z'"))
-  local fname = vim.api.nvim_buf_get_name(0)
-  local raw = vim.fn.system("readlink -f " .. vim.fn.shellescape(fname))
-  local path = vim.fn.trim(
-    vim.fn.system(
-      "echo "
-        .. vim.fn.shellescape(raw)
-        .. " | sed -E 's|^"
-        .. vim.env.HOME
-        .. "|~|'"
-    )
-  )
+  local buf = vim.api.nvim_get_current_buf()
+  local fname = vim.api.nvim_buf_get_name(buf)
 
-  -- Accept ; # / * - " % and whitespace as comment markers.
-  local prefix_cls = '[;%#/%%*%-%s"]'
+  if fname == "" or vim.bo[buf].buftype ~= "" then
+    vim.notify("Not a regular file buffer.", vim.log.levels.ERROR)
+    return
+  end
 
-  for i = 1, 30 do
-    local l = vim.api.nvim_buf_get_lines(0, i - 1, i, false)[1]
-    if not l then
-      break
-    end
+  if vim.fn.executable("update-header") ~= 1 then
+    vim.notify("update-header not found in PATH.", vim.log.levels.ERROR)
+    return
+  end
 
-    if l:match(prefix_cls .. "+Date:") then
-      local new = l:gsub("^(%s*" .. prefix_cls .. "*Date:%s*).*", "%1" .. date)
-      vim.api.nvim_buf_set_lines(0, i - 1, i, false, { new })
-    elseif l:match(prefix_cls .. "+Path:") then
-      local new = l:gsub("^(%s*" .. prefix_cls .. "*Path:%s*).*", "%1" .. path)
-      vim.api.nvim_buf_set_lines(0, i - 1, i, false, { new })
-    end
+  -- Pass only the header region through stdin to preserve unsaved changes.
+  local limit = math.min(30, vim.api.nvim_buf_line_count(buf))
+  local lines = vim.api.nvim_buf_get_lines(buf, 0, limit, false)
+  local input = table.concat(lines, "\n") .. "\n"
+
+  local result = vim
+    .system({
+      "update-header",
+      "--stdin",
+      "--path",
+      fname,
+    }, {
+      stdin = input,
+    })
+    :wait()
+
+  if result.code ~= 0 then
+    vim.notify(vim.trim(result.stderr), vim.log.levels.ERROR)
+    return
+  end
+
+  if result.stdout ~= input then
+    -- Remove the newline appended when serializing the buffer lines.
+    local updated = vim.split(result.stdout:sub(1, -2), "\n", {
+      plain = true,
+    })
+
+    vim.api.nvim_buf_set_lines(buf, 0, limit, false, updated)
   end
 end, {
   bar = true,
-  desc = 'Refresh header Date and Path (lines 1–30), supports ; # /* - " % '
-    .. "comments",
+  desc = "Refresh header Date and Path (lines 1–30)",
 })

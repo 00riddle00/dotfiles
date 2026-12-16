@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+# vim: set ft=python tw=88 nu ai et ts=4 sw=4:
+# ------------------------------------------------------------------------------
+# Author: 00riddle00 (Tomas Giedraitis)
+# Date:   2026-12-16 19:02:58 EET
+# Path:   ~/.local/bin/update-header
+# URL:    https://github.com/00riddle00/dotfiles
+# ------------------------------------------------------------------------------
+#*
+# Refresh the Date and Path fields in custom file headers.
+#
+# INPUTS:
+# -------
+# One or more files, or STDIN with an explicitly specified file path.
+# Only the first 30 lines are searched for Date and Path fields.
+# Supported comment markers: ; # / * - " % and whitespace.
+#
+# OUTPUT:
+# -------
+# In file mode, modifies files in place and produces no output on success.
+# In STDIN mode, writes the transformed content to standard output without
+# modifying any files.
+#
+# The Date field is updated to the current local date, time and time zone.
+# The Path field is updated to the resolved absolute path, abbreviating the
+# home directory to "~".
+#
+# Existing comment markers, indentation, field alignment, line endings and
+# the presence or absence of a final newline are preserved.
+# Files without matching header fields are left unchanged.
+#
+# EXIT STATUS:
+# ------------
+# 0 on success; 1 if processing any input fails; 2 on a usage error.
+# In file mode, processing continues with the remaining files on failure.
+#**
+import os
+import re
+import sys
+from datetime import datetime
+from pathlib import Path
+
+from _source_help import SourceHelpParser
+
+Id = "update-header v1.0.0"
+
+HEADER_LIMIT = 30
+HEADER_RE = re.compile(rb'^([;#/%*" \t-]+(Date|Path):[ \t]*).*')
+
+#* USAGE:
+#*   ${0} FILE [FILE ...]
+#*   ${0} --stdin --path FILE < FILE
+#*
+#* OPTIONS:
+#*   --stdin                  read STDIN and write to standard output
+#*   --path FILE              file path to use in STDIN mode
+#*   -h, --help               display this help and exit
+#*   -v, --version            output version information and exit
+#**
+def parse_args():
+    parser = SourceHelpParser(source=__file__)
+
+    parser.add_argument(
+        "files",
+        nargs="*",
+        type=Path,
+        metavar="FILE",
+    )
+
+    parser.add_argument("--stdin", action="store_true")
+
+    parser.add_argument(
+        "--path",
+        type=Path,
+        metavar="FILE",
+    )
+
+    parser.add_argument("-v", "--version", action="version", version=Id)
+
+    args = parser.parse_args()
+
+    if args.stdin:
+        if args.path is None or args.files:
+            parser.error("--stdin requires --path and no positional files")
+    elif args.path is not None or not args.files:
+        parser.error("provide files, or use --stdin --path FILE")
+
+    return args
+
+
+def display_path(path: Path) -> bytes:
+    """Resolve the path and abbreviate the home directory."""
+    path = path.resolve()
+    home = Path.home().resolve()
+
+    if path.is_relative_to(home):
+        path = Path("~") / path.relative_to(home)
+
+    value = os.fsencode(path)
+    if b"\n" in value or b"\r" in value:
+        raise ValueError("File path contains a newline")
+
+    return value
+
+
+def update_header(data: bytes, path: Path, date: bytes) -> bytes:
+    """Refresh Date and Path fields within the first 30 lines."""
+    values = {b"Date": date, b"Path": display_path(path)}
+    lines = data.splitlines(keepends=True)
+
+    for i, line in enumerate(lines[:HEADER_LIMIT]):
+        body = line.rstrip(b"\r\n")
+        ending = line[len(body) :]
+        match = HEADER_RE.match(body)
+
+        if match:
+            prefix, field = match.groups()
+            lines[i] = prefix + values[field] + ending
+
+    return b"".join(lines)
+
+
+def main() -> int:
+    args = parse_args()
+
+    date = datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S %Z").encode()
+
+    if args.stdin:
+        try:
+            sys.stdout.buffer.write(
+                update_header(sys.stdin.buffer.read(), args.path, date)
+            )
+        except (OSError, RuntimeError, ValueError) as exc:
+            print(f"update-header: {exc}", file=sys.stderr)
+            return 1
+
+        return 0
+
+    status = 0
+
+    for path in args.files:
+        try:
+            if not path.is_file():
+                raise ValueError("not a regular file")
+
+            original = path.read_bytes()
+            updated = update_header(original, path, date)
+
+            if updated != original:
+                path.write_bytes(updated)
+
+        except (OSError, RuntimeError, ValueError) as exc:
+            print(f"update-header: {path}: {exc}", file=sys.stderr)
+            status = 1
+
+    return status
+
+
+if __name__ == "__main__":
+    sys.exit(main())

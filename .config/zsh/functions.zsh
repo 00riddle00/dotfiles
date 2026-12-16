@@ -1,7 +1,7 @@
 # vim: set ft=zsh tw=88 nu ai et ts=2 sw=2:
 #------------------------------------------------------------------------------
 # Author: 00riddle00 (Tomas Giedraitis)
-# Date:   2026-12-14 01:08:06 EET
+# Date:   2026-12-16 19:02:58 EET
 # Path:   ~/.config/zsh/functions.zsh
 # URL:    https://github.com/00riddle00/dotfiles
 #------------------------------------------------------------------------------
@@ -1278,32 +1278,4 @@ wipe() {
     # \033[H  -> Move the cursor to the top-left corner
     printf '\033[2J\033[3J\033[H'
   fi
-}
-
-#* Refresh the Date and Path fields in custom file headers.
-#*
-#* Processes one or more files using the custom Neovim UpdateHeader
-#* command in headless mode. Searches the first 30 lines of each file
-#* for supported header fields and saves the file if modified.
-#*
-#* Loads the regular Neovim configuration without reading or writing
-#* the ShaDa file.
-#*
-#* USAGE:
-#*   ${0} FILE [FILE ...]
-#*
-#* EXAMPLES:
-#*   ${0} script.py
-#*   ${0} README.md Makefile
-#*   ${0} *.py
-#**
-update-header() {
-  local file
-  for file in "${@}"; do
-    nvim --headless -i NONE \
-      -c UpdateHeader \
-      -c 'silent update' \
-      -c quit \
-      -- "${file}"
-  done
 }
