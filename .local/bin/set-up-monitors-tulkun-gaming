@@ -2,7 +2,7 @@
 # vim: set ft=bash tw=88 nu ai et ts=2 sw=2:
 #------------------------------------------------------------------------------
 # Author: 00riddle00 (Tomas Giedraitis)
-# Date:   2026-08-08 23:34:58 CEST
+# Date:   2026-12-16 18:01:00 EET
 # Path:   ~/.local/bin/set-up-monitors-tulkun-gaming
 # URL:    https://github.com/00riddle00/dotfiles
 #------------------------------------------------------------------------------
@@ -15,10 +15,12 @@
 #*   ${0}
 #**
 
-## Check if X is running.
+# Check if X is running.
 if xset q &> /dev/null; then
+  # DisplayPort (4K UHD) only.
   xrandr \
-    --output "${HDMI1_SCREEN}" --off \
-    --output "${DP1_SCREEN}" --primary --auto --rotate normal \
-    --output "${DP2_SCREEN}" --off
+    --output "${DP2_SCREEN}" --off \
+    --output "${DP1_SCREEN}" \
+    --mode 3840x2160 --primary --rotate normal --pos 0x0 \
+    --output "${HDMI1_SCREEN}" --off
 fi

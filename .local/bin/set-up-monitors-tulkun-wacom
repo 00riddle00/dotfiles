@@ -2,47 +2,62 @@
 # vim: set ft=bash tw=88 nu ai et ts=2 sw=2:
 #------------------------------------------------------------------------------
 # Author: 00riddle00 (Tomas Giedraitis)
-# Date:   2026-08-07 22:03:37 CEST
+# Date:   2026-12-16 18:00:47 EET
 # Path:   ~/.local/bin/set-up-monitors-tulkun-wacom
 # URL:    https://github.com/00riddle00/dotfiles
 #------------------------------------------------------------------------------
 #*
-# Set up multiple monitors and the Wacom Cintiq 16 using xrandr for the
-# computer with hostname "tulkun". The Cintiq connects via HDMI1 (default
-# orientation). DisplayPort connects three desk monitors: DP1 (rotated to
-# the right), DP2 (primary monitor, default orientation), DP3 (rotated to
-# the left).
+# Set up four bottom-aligned monitors using xrandr for the computer with hostname
+# "tulkun". From left to right:
 #
-# Also maps the Cintiq pen's coordinate space to its own display only (not
-# the whole desktop), and binds its two side buttons to Undo/Redo.
+#   HDMI1 - Wacom Cintiq 16 (FHD, landscape).
+#   DP2   - Left monitor (4K UHD, rotated left).
+#   DP1   - Central monitor (4K UHD, landscape, primary).
+#   DP3   - Right monitor (QHD, rotated left).
+#
+# Also map the Cintiq pen's coordinate space to its own display only (not the whole
+# desktop), and bind its two side buttons to Undo/Redo.
 #**
 
 #* USAGE:
 #*   ${0}
 #**
 
-## Check if X is running.
+# Check if X is running.
 if xset q &> /dev/null; then
+  # Bottom-align all four monitors to work around tint2's incorrect screen-space
+  # reservations on monitors of different heights. Otherwise, Openbox may maximize
+  # windows beneath panels or leave unused space. Without tint2, this works normally.
+  # -------------------------------------------------------------------------
+  # TODO: Fix tint2's screen-space reservations to eliminate this workaround.
+  # -------------------------------------------------------------------------
+
+  # HDMI (FHD) + DisplayPort (4K UHD) + DisplayPort (4K UHD) + DisplayPort (QHD).
+  # ----------------------------------------------------------------------------
+  # TODO: Verify the revised output layout and HEAD-1 pen mapping with the Wacom
+  #       connected. The previous configuration was tested successfully.
+  # ----------------------------------------------------------------------------
   xrandr \
     --output "${HDMI1_SCREEN}" \
-    --auto --rotate normal \
-    --output "${DP1_SCREEN}" \
-    --auto --rotate right --right-of "${HDMI1_SCREEN}" \
+    --mode 1920x1080 --rotate normal --pos 0x2760 \
     --output "${DP2_SCREEN}" \
-    --primary --auto --rotate normal --right-of "${DP1_SCREEN}" \
+    --mode 3840x2160 --rotate left --pos 1920x0 \
+    --output "${DP1_SCREEN}" \
+    --mode 3840x2160 --primary --rotate normal --pos 4080x1680 \
     --output "${DP3_SCREEN}" \
-    --auto --rotate left --right-of "${DP2_SCREEN}"
-fi
+    --mode 2560x1440 --rotate left --pos 7920x1280 || exit 1
 
-# --------------------
-# TODO add delay here
-# --------------------
-# Map the pen input device's coordinate space to the Cintiq monitor only,
-# not to the whole desktop (all 4 monitors).
-xsetwacom --set "Wacom Cintiq 16 Pen stylus" MapToOutput HEAD-1
-xsetwacom --set "Wacom Cintiq 16 Pen eraser" MapToOutput HEAD-1
-# Map the Wacom Cintiq 16 pen buttons to Undo/Redo shortcuts.
-# Button 3 = the bottom one (longer).
-# Button 2 = the top one (shorter)
-xsetwacom --set "Wacom Cintiq 16 Pen stylus" Button 3 "key ctrl z"
-xsetwacom --set "Wacom Cintiq 16 Pen stylus" Button 2 "key ctrl shift z"
+  # ------------------------------------------------------------
+  # TODO: Add a delay if required after configuring the monitors.
+  # ------------------------------------------------------------
+  # Map the pen input device's coordinate space to the Cintiq monitor only, not to the
+  # whole desktop (all four monitors).
+  xsetwacom --set "Wacom Cintiq 16 Pen stylus" MapToOutput HEAD-1
+  xsetwacom --set "Wacom Cintiq 16 Pen eraser" MapToOutput HEAD-1
+
+  # Map the Wacom Cintiq 16 pen buttons to Undo/Redo shortcuts.
+  # Button 3 = the bottom one (longer).
+  # Button 2 = the top one (shorter).
+  xsetwacom --set "Wacom Cintiq 16 Pen stylus" Button 3 "key ctrl z"
+  xsetwacom --set "Wacom Cintiq 16 Pen stylus" Button 2 "key ctrl shift z"
+fi
