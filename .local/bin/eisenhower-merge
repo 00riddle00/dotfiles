@@ -2,7 +2,7 @@
 # vim: set ft=python tw=88 nu ai et ts=4 sw=4:
 # ------------------------------------------------------------------------------
 # Author: 00riddle00 (Tomas Giedraitis)
-# Date:   2026-09-07 19:30:00 CEST
+# Date:   2026-12-16 19:18:53 EET
 # Path:   ~/.local/bin/eisenhower-merge
 # URL:    https://github.com/00riddle00/dotfiles
 # ------------------------------------------------------------------------------
@@ -26,20 +26,24 @@
 # with the rest, with a warning per missing file on stderr); 2 on a usage error.
 #**
 import argparse
-import inspect
-import os
 import sys
 from pathlib import Path
 
-Id = "eisenhower-merge v1.1.0"
-basename = os.path.basename(__file__)
+from _source_help import SourceHelpParser
 
-#** USAGE:
-#**   ${0} VAULT_DIR > eisenhower-matrix.md
+Id = "eisenhower-merge v1.1.0"
+
+#* USAGE:
+#*   ${0} VAULT_DIR > eisenhower-matrix.md
+#*
+#* OPTIONS:
+#*   -h, --help       display this help and exit
+#*   -v, --version    output version information and exit
+#*
+#* EXAMPLES:
+#*   ${0} . > eisenhower-matrix.md
+#*   ${0} ~/Dropbox/gtd > eisenhower-matrix.md
 #**
-#** OPTIONS:
-#**  --help                   display this help and exit
-#**  --version                output version information and exit
 
 # NOTE: This could be an eight-line shell loop (cat, tail -n +2, sed 's/^#/##/').
 # It is Python for the same reason every script in this directory is: --help with
@@ -68,28 +72,10 @@ def existing_dir(arg):
 
 
 def parse_args():
-    parser = argparse.ArgumentParser(
-        description=inspect.cleandoc(f"""
-            Merge the Eisenhower-matrix quadrant files into one markdown document.
-            INPUTS:
-            -------
-            A directory containing the six matrix files, by fixed name:
-              a0_conventions.md, a1🔴.md, a2🟠.md, a3🔵.md, a4🟢.md,
-              a_broader_vision.md
-            OUTPUT:
-            -------
-            One markdown document on standard output, with each file under a
-            fixed section title and its inner headings demoted by one level.
-            usage examples:
-              {basename} . > eisenhower-matrix.md
-              {basename} ~/Dropbox/gtd > eisenhower-matrix.md
-            """),
-        formatter_class=argparse.RawTextHelpFormatter,
-    )
+    parser = SourceHelpParser(source=__file__)
     parser.add_argument(
         "vault_dir",
         type=existing_dir,
-        help="Directory containing the quadrant files.",
     )
     parser.add_argument("-v", "--version", action="version", version=Id)
     return parser.parse_args()
