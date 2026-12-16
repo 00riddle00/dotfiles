@@ -2,7 +2,7 @@
 # vim: set ft=bash tw=79 nu ai et ts=2 sw=2:
 #------------------------------------------------------------------------------
 # Author: 00riddle00 (Tomas Giedraitis)
-# Date:   2026-12-14 01:00:39 EET
+# Date:   2026-12-16 18:02:36 EET
 # Path:   ~/.config/X11/xinitrc
 # URL:    https://github.com/00riddle00/dotfiles
 #------------------------------------------------------------------------------
@@ -10,38 +10,17 @@
 # Load X resources
 [[ -f ~/.config/X11/Xresources ]] && xrdb ~/.config/X11/Xresources
 
-# Configure multiple monitors
-if [[ "$(hostname)" == "panther" ]]; then
-  # set-up-monitors-panther
-  #
-  # set-up-monitors-panther-laptop-u27_dp-u27_hdmi_port
-  #
-  # Bottom-align all three monitors to work around tint2's incorrect screen-space
-  # reservations on monitors of different heights. Otherwise, Openbox may maximize
-  # windows beneath panels or leave unused space. Without tint2, this works normally.
-  # TODO: Fix tint2's screen-space reservations to eliminate this workaround.
-  xrandr \
-    --output eDP-1 --pos 0x1480 \
-    --output DP-2 --primary --pos 1920x400 \
-    --output HDMI-1 --rotate right --pos 5760x0
-elif [[ "$(hostname)" == "tulkun" ]]; then
-  # set-up-monitors-tulkun
-  #
-  # xrandr \
-  #   --output HDMI-0 --mode 2560x1440 --rotate right --pos 0x0 \
-  #   --output DP-0 --mode 3840x2160 --primary --rotate normal --pos 1440x400 \
-  #   --output DP-2 --mode 2560x1440 --rotate left --pos 5280x0
-  #
-  xrandr \
-    --output DP-2 --mode 3840x2160 --rotate left --pos 0x0 \
-    --output DP-0 --mode 3840x2160 --primary --rotate normal --pos 2160x1680 \
-    --output HDMI-0 --mode 2560x1440 --rotate left --pos 6000x1280
-fi
-
-# Disable touchpad on a ThinkPad
-if [[ "$(hostname)" == "panther" ]]; then
-  xinput disable "SYNA8005:00 06CB:CD8C Touchpad"
-fi
+# Apply host-specific configuration (multiple monitors, etc.)
+case "$(hostname)" in
+  tulkun)
+    set-up-monitors-tulkun
+    ;;
+  panther)
+    set-up-monitors-panther
+    # Disable touchpad on a ThinkPad.
+    xinput disable "SYNA8005:00 06CB:CD8C Touchpad"
+    ;;
+esac
 
 # Launch applications
 (
