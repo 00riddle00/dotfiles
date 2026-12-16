@@ -1,7 +1,7 @@
 # vim: set ft=zsh tw=88 nu ai et ts=2 sw=2:
 #------------------------------------------------------------------------------
 # Author: 00riddle00 (Tomas Giedraitis)
-# Date:   2026-12-14 01:13:47 EET
+# Date:   2026-12-16 19:21:23 EET
 # Path:   ~/.config/zsh/aliases.zsh
 # URL:    https://github.com/00riddle00/dotfiles
 #------------------------------------------------------------------------------
@@ -1414,6 +1414,6 @@ def col2 "tr ' ' '\n'"  # echo <word> <word> ... | col2
 def pl   'print -rl --'
 def x11  'c ${XDG_CONFIG_HOME}/X11/'
 def etc  'c ${PRO}/etcfiles'
-def nl   'c ${PRO}/nlp'
-def nlo  'c ${PRO}/nlp/task3/'
+def re   'c ./reports'
 def rep  'c ./reports'
+def gapp 'git apply'
