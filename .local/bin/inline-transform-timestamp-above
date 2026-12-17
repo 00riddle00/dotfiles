@@ -1,0 +1,60 @@
+#!/usr/bin/awk -f
+# vim: set ft=awk tw=88 nu ai et ts=2 sw=2:
+#------------------------------------------------------------------------------
+# Author: 00riddle00 (Tomas Giedraitis)
+# Date:   2026-12-17 18:17:12 EET
+# Path:   ~/.local/bin/inline-transform-timestamp-above
+# URL:    https://github.com/00riddle00/dotfiles
+#------------------------------------------------------------------------------
+#*
+# Move .inline transcript timestamps onto their own lines.
+# Preserve full or shortened timestamp notation and separate entries by
+# a blank line.
+#
+# Example .inline excerpt:
+#
+#   [00:00:00,000 --> 00:00:02,000] Hello.
+#   [00:00:02,000 --> 00:00:04,000] How are you?
+#
+# Example output:
+#
+#   [00:00:00,000 --> 00:00:02,000]
+#   Hello.
+#
+#   [00:00:02,000 --> 00:00:04,000]
+#   How are you?
+#
+# Use unwrapped input; non-matching lines are passed through unchanged.
+# Read from standard input if no FILE is specified or FILE is "-".
+#
+# The output can be wrapped using inline-wrap in plain-text mode:
+#
+#   inline-transform-timestamp-above lecture.inline | inline-wrap -v plain=1
+#
+# Use inline-transform-shorten first if only start timestamps are desired.
+#**
+
+#* USAGE:
+#*   ${0} [FILE ...]
+#**
+
+BEGIN {
+  clock = "[0-9]{2}:[0-9]{2}:[0-9]{2}"
+  full = clock ",[0-9]{3} --> " clock ",[0-9]{3}"
+  timestamp = "^\\[(" full "|" clock ")\\]"
+}
+
+match($0, timestamp " ") {
+  if (NR > 1 && !previous_blank)
+    print ""
+
+  print substr($0, 1, RLENGTH - 1)
+  print substr($0, RLENGTH + 1)
+  previous_blank = (length($0) == RLENGTH)
+  next
+}
+
+{
+  print
+  previous_blank = ($0 ~ /^[[:blank:]]*$/)
+}

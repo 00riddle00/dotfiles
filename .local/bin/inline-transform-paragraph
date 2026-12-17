@@ -1,0 +1,150 @@
+#!/usr/bin/awk -f
+# vim: set ft=awk tw=88 nu ai et ts=2 sw=2:
+#------------------------------------------------------------------------------
+# Author: 00riddle00 (Tomas Giedraitis)
+# Date:   2026-12-17 18:17:12 EET
+# Path:   ~/.local/bin/inline-transform-paragraph
+# URL:    https://github.com/00riddle00/dotfiles
+#------------------------------------------------------------------------------
+#*
+# Group consecutive .inline transcript entries into paragraphs, retaining
+# the first start timestamp (without milliseconds) of each paragraph.
+# Prefer sentence boundaries after the word target is reached; force a break
+# at a cue boundary after twice the target. A sufficiently long pause also
+# starts a new paragraph. Never split an individual cue.
+#
+# Accept full or shortened timestamp notation. Pause detection requires
+# consecutive full intervals. Use gap=0 to disable pause-based breaks.
+#
+# Example .inline excerpt:
+#
+#   [00:00:00,000 --> 00:00:02,000] Hello.
+#   [00:00:02,000 --> 00:00:04,000] How are you?
+#
+# Example output:
+#
+#   [00:00:00]
+#
+#   Hello. How are you?
+#
+# Use unwrapped input; non-matching lines interrupt paragraph grouping.
+# Read from standard input if no FILE is specified or FILE is "-".
+#
+# The output can be wrapped using inline-wrap in plain-text mode:
+#
+#   inline-transform-paragraph lecture.inline | inline-wrap -v plain=1
+#
+# Prefer full intervals over shortened timestamps to retain pause detection.
+#**
+
+#* USAGE:
+#*   ${0} [-v words=WORDS] [-v gap=SECONDS] [FILE ...]
+#*
+#* OPTIONS:
+#*   -v words=WORDS  Target number of words per paragraph (default: 120).
+#*   -v gap=SECONDS  Pause threshold in seconds (default: 3; 0 disables).
+#**
+
+BEGIN {
+  if (words == "")
+    words = 120
+
+  if (words !~ /^[0-9]+$/ || words + 0 < 1) {
+    print "inline-transform-paragraph: words must be a positive integer" > "/dev/stderr"
+    exit 1
+  }
+
+  if (gap == "")
+    gap = 3
+
+  if (gap !~ /^[0-9]+([.][0-9]+)?$/) {
+    print "inline-transform-paragraph: gap must be a non-negative number" > \
+      "/dev/stderr"
+    exit 1
+  }
+
+  clock = "[0-9]{2}:[0-9]{2}:[0-9]{2}"
+  full = clock ",[0-9]{3} --> " clock ",[0-9]{3}"
+  timestamp = "^\\[(" full "|" clock ")\\]"
+}
+
+function to_ms(value, parts) {
+  split(value, parts, /[:,]/)
+  return ((parts[1] * 60 + parts[2]) * 60 + parts[3]) * 1000 + parts[4]
+}
+
+function flush() {
+  if (paragraph == "")
+    return
+
+  if (printed && !previous_blank)
+    print ""
+
+  print "[" paragraph_time "]"
+  print ""
+  print paragraph
+
+  paragraph = ""
+  count = 0
+  have_end = 0
+  printed = 1
+  previous_blank = 0
+}
+
+FNR == 1 {
+  flush()
+}
+
+match($0, timestamp " ") {
+  text = substr($0, RLENGTH + 1)
+  gsub(/[[:blank:]]+/, " ", text)
+  sub(/^ /, "", text)
+  sub(/ $/, "", text)
+
+  if (text == "") {
+    flush()
+    print
+    printed = 1
+    previous_blank = 0
+    next
+  }
+
+  current_full = (RLENGTH == 32)
+  # Compute cue timing from the original record, not from its text.
+  start = to_ms(substr($0, 2, current_full ? 12 : 8))
+  end = current_full ? to_ms(substr($0, 19, 12)) : start
+  n = split(text, parts, " ")
+
+  if (paragraph != "" &&
+      (start < previous_start ||
+       (gap > 0 && current_full && have_end &&
+        start - previous_end >= gap * 1000) ||
+       (count >= words && paragraph ~ /[.!?]["')]*$/) ||
+       count >= 2 * words)) {
+    flush()
+  }
+
+  if (paragraph == "") {
+    paragraph_time = substr($0, 2, 8)
+    paragraph = text
+  } else {
+    paragraph = paragraph " " text
+  }
+
+  count += n
+  previous_start = start
+  previous_end = end
+  have_end = current_full
+  next
+}
+
+{
+  flush()
+  print
+  printed = 1
+  previous_blank = ($0 ~ /^[[:blank:]]*$/)
+}
+
+END {
+  flush()
+}

@@ -1,0 +1,48 @@
+#!/usr/bin/awk -f
+# vim: set ft=awk tw=88 nu ai et ts=2 sw=2:
+#------------------------------------------------------------------------------
+# Author: 00riddle00 (Tomas Giedraitis)
+# Date:   2026-12-17 18:17:12 EET
+# Path:   ~/.local/bin/inline-transform-shorten
+# URL:    https://github.com/00riddle00/dotfiles
+#------------------------------------------------------------------------------
+#*
+# Replace full timestamp intervals in .inline transcripts with their start
+# timestamps, discarding milliseconds and end timestamps.
+#
+# Example .inline excerpt:
+#
+#   [00:00:00,000 --> 00:00:02,000] Hello.
+#   [00:00:02,000 --> 00:00:04,000] How are you?
+#
+# Example output:
+#
+#   [00:00:00] Hello.
+#   [00:00:02] How are you?
+#
+# Use unwrapped input; non-matching lines are passed through unchanged.
+# Read from standard input if no FILE is specified or FILE is "-".
+#
+# The output can be wrapped using inline-wrap:
+#
+#   inline-transform-shorten lecture.inline | inline-wrap
+#
+# It can also be passed to inline-transform-timestamp-above before wrapping.
+#**
+
+#* USAGE:
+#*   ${0} [FILE ...]
+#**
+
+BEGIN {
+  clock = "[0-9]{2}:[0-9]{2}:[0-9]{2}"
+  full = clock ",[0-9]{3} --> " clock ",[0-9]{3}"
+  timestamp = "^\\[" full "\\] "
+}
+
+match($0, timestamp) {
+  print "[" substr($0, 2, 8) "] " substr($0, RLENGTH + 1)
+  next
+}
+
+{ print }
