@@ -1,7 +1,7 @@
 # vim: set ft=gitconfig tw=88 nu ai et ts=2 sw=2:
 #------------------------------------------------------------------------------
 # Author: 00riddle00 (Tomas Giedraitis)
-# Date:   2026-08-11 19:18:26 CEST
+# Date:   2026-12-19 17:49:58 EET
 # Path:   ~/.config/git/config
 # URL:    https://github.com/00riddle00/dotfiles
 #------------------------------------------------------------------------------
@@ -79,3 +79,5 @@
 	smudge = git-lfs smudge -- %f
 	process = git-lfs filter-process
 	required = true
+[grep]
+	lineNumber = true
