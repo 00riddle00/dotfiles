@@ -1,7 +1,7 @@
 # vim: set ft=zsh tw=88 nu ai et ts=2 sw=2:
 #------------------------------------------------------------------------------
 # Author: 00riddle00 (Tomas Giedraitis)
-# Date:   2026-12-16 19:02:58 EET
+# Date:   2026-12-19 15:30:28 EET
 # Path:   ~/.config/zsh/functions.zsh
 # URL:    https://github.com/00riddle00/dotfiles
 #------------------------------------------------------------------------------
@@ -1278,4 +1278,25 @@ wipe() {
     # \033[H  -> Move the cursor to the top-left corner
     printf '\033[2J\033[3J\033[H'
   fi
+}
+
+#* List downloads sorted by newest first with relative and clock timestamps.
+#*
+#* Displays entries in ${XDG_DOWNLOAD_DIR} sorted by status-change time
+#* (ctime) in descending order, formatted into four columns:
+#*   Size | Relative Time | Clock Time (HH:MM) | Icon & Name
+#*
+#* USAGE:
+#*   ${0} [EZA_OPTIONS...]
+#**
+dl() {
+  local f=(-l --no-permissions --no-user --sort=changed --reverse --time=changed)
+  paste \
+    <(command eza "${f[@]}" --time-style=relative --color=always "${@}" \
+        "${XDG_DOWNLOAD_DIR}" \
+        | awk '{print $1 "\t" ($2 ~ /now/ ? $2 : $2 " " $3)}') \
+    <(command eza "${f[@]}" --no-filesize --time-style="+%H:%M" \
+        --icons=always --color=always "${@}" "${XDG_DOWNLOAD_DIR}" \
+        | awk '{t=$1; $1=""; sub(/^ +/,""); print t "\t" $0}') \
+    | column -t -s $'\t'
 }
