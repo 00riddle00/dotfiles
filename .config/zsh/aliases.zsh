@@ -1,7 +1,7 @@
 # vim: set ft=zsh tw=88 nu ai et ts=2 sw=2:
 #------------------------------------------------------------------------------
 # Author: 00riddle00 (Tomas Giedraitis)
-# Date:   2026-12-16 19:21:23 EET
+# Date:   2026-12-19 14:50:13 EET
 # Path:   ~/.config/zsh/aliases.zsh
 # URL:    https://github.com/00riddle00/dotfiles
 #------------------------------------------------------------------------------
@@ -1399,6 +1399,7 @@ def tri '${EDITOR} ${XDG_CONFIG_HOME}/tridactyl/tridactylrc'
 def r   'yazi'
 def be  '${EDITOR} ${PRO}/cmspilot-eval/BENCHMARK.md'
 def arch '${EDITOR} ${NOTES}/coding/wiki/arch_install.md'
+def lab 'c ${PRO}/labs/'
 def par 'c ${PRO}/param/'
 def rop 'c ${PRO}/cs2-rop/'
 def fun 'c ${PRO}/functional'
@@ -1417,3 +1418,5 @@ def etc  'c ${PRO}/etcfiles'
 def re   'c ./reports'
 def rep  'c ./reports'
 def gapp 'git apply'
+#def dl  'lc --sort=newest --reverse --time=changed ${XDG_DOWNLOAD_DIR}'
+def dwl 'dl'
