@@ -1,7 +1,7 @@
 # vim: set ft=yaml tw=79 nu ai et ts=2 sw=2:
 #------------------------------------------------------------------------------
 # Author: 00riddle00 (Tomas Giedraitis)
-# Date:   2026-11-25 02:04:38 EET
+# Date:   2026-12-19 15:24:26 EET
 # Path:   ~/.config/xremap/config.yml
 # URL:    https://github.com/00riddle00/dotfiles
 #------------------------------------------------------------------------------
@@ -29,6 +29,8 @@ keymap:
         - Firefox
         - obsidian
         - Obsidian
+        - rstudio
+        - RStudio
     device: *kb_allow
     remap:
       Alt-v: C-v
