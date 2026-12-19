@@ -2,7 +2,7 @@
 # vim: set ft=bash tw=88 nu ai et ts=2 sw=2:
 #------------------------------------------------------------------------------
 # Author: 00riddle00 (Tomas Giedraitis)
-# Date:   2026-12-16 17:34:46 EET
+# Date:   2026-12-19 17:18:06 EET
 # Path:   ~/.local/bin/set-up-monitors-tulkun
 # URL:    https://github.com/00riddle00/dotfiles
 #------------------------------------------------------------------------------
@@ -23,12 +23,22 @@ if xset q &> /dev/null; then
   # windows beneath panels or leave unused space. Without tint2, this works normally.
   # TODO: Fix tint2's screen-space reservations to eliminate this workaround.
 
-  # DisplayPort (4K UHD) + DisplayPort (4K UHD) + HDMI (QHD)
-  xrandr \
+  # DisplayPort (4K UHD) + DisplayPort (4K UHD) + HDMI (QHD).
+  if ! xrandr \
     --output "${DP2_SCREEN}" \
     --mode 3840x2160 --rotate left --pos 0x0 \
     --output "${DP1_SCREEN}" \
     --mode 3840x2160 --primary --rotate normal --pos 2160x1680 \
     --output "${HDMI1_SCREEN}" \
-    --mode 2560x1440 --rotate left --pos 6000x1280
+    --mode 2560x1440 --rotate left --pos 6000x1280; then
+
+    # TODO: Remove this NVIDIA-specific fallback once the RandR screen resizing
+    # issue first encountered after upgrading Xorg to 26.1.0-4 is resolved.
+    nvidia-settings --assign \
+      "CurrentMetaMode=${DP2_SCREEN}: 3840x2160 +0+0 { Rotation=left }, \
+      ${DP1_SCREEN}: 3840x2160 +2160+1680, \
+      ${HDMI1_SCREEN}: 2560x1440 +6000+1280 { Rotation=left }" || exit 1
+
+    xrandr --output "${DP1_SCREEN}" --primary
+  fi
 fi
