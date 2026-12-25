@@ -3,7 +3,7 @@
 <!--
 #==============================================================================
 # Author: 00riddle00 (Tomas Giedraitis)
-# Date:   2026-10-25 01:31:44 EEST
+# Date:   2026-12-25 19:37:07 EET
 # Path:   ~/.config/openbox/rc.xml
 # URL:    https://github.com/00riddle00/dotfiles
 #==============================================================================
@@ -593,10 +593,15 @@
       </action>
     </keybind>
     <!-- Be careful since A-r is also used in VS Code/Zed key-bindings -->
-    <!--
     <keybind key="A-r">
       <action name="Execute">
         <command>open-or-focus rstudio rstudio.rstudio -c</command>
+      </action>
+    </keybind>
+    <!--
+    <keybind key="A-r">
+      <action name="Execute">
+        <command>open-or-focus positron positron.positron -c</command>
       </action>
     </keybind>
     -->
