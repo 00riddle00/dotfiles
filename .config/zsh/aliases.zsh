@@ -1,7 +1,7 @@
 # vim: set ft=zsh tw=88 nu ai et ts=2 sw=2:
 #------------------------------------------------------------------------------
 # Author: 00riddle00 (Tomas Giedraitis)
-# Date:   2026-12-19 14:50:13 EET
+# Date:   2026-12-25 19:32:20 EET
 # Path:   ~/.config/zsh/aliases.zsh
 # URL:    https://github.com/00riddle00/dotfiles
 #------------------------------------------------------------------------------
@@ -852,6 +852,7 @@ def dsg        'dot lg'
 def dsl        'dot pull'
 def dsp        'dot push'
 def dp         'dot push'
+def dr         'dot restore'
 def dsr        'dot restore'
 def dsrc       'dot restore --staged'
 def dsrs       'dot restore --staged'
@@ -1265,6 +1266,7 @@ def pst      'c ${PRO}/npBuild && ./packageStats'
 def cpu.temp '${BIN}/i3blocks/cpu-temp'
 def cpu.load '${BIN}/i3blocks/cpu-load'
 def gpu.temp '${BIN}/i3blocks/gpu-temp'
+def uh       'update-header'
 
 #------------------------------------------------------------------------------
 # 24. Aliases as flags
@@ -1415,7 +1417,6 @@ def col2 "tr ' ' '\n'"  # echo <word> <word> ... | col2
 def pl   'print -rl --'
 def x11  'c ${XDG_CONFIG_HOME}/X11/'
 def etc  'c ${PRO}/etcfiles'
-def re   'c ./reports'
 def rep  'c ./reports'
 def gapp 'git apply'
 #def dl  'lc --sort=newest --reverse --time=changed ${XDG_DOWNLOAD_DIR}'
